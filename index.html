@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار الذكاء</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4f6fb;color:#222;min-height:100vh;direction:rtl}
+  .page{display:none;min-height:100vh;padding:2rem 1rem}
+  .page.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .card{background:#fff;border-radius:16px;padding:2rem;width:100%;max-width:560px;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:0.5px solid #e0e0e0}
+
+  /* Age-based themes */
+  body.age-child{--accent:#FF9800;--accent2:#FFF3E0;--accent3:#E65100;--btn:#FF9800;--btnhover:#F57C00}
+  body.age-teen{--accent:#4CAF50;--accent2:#E8F5E9;--accent3:#1B5E20;--btn:#4CAF50;--btnhover:#388E3C}
+  body.age-adult{--accent:#3F51B5;--accent2:#E8EAF6;--accent3:#1A237E;--btn:#3F51B5;--btnhover:#303F9F}
+  body.age-senior{--accent:#795548;--accent2:#EFEBE9;--accent3:#3E2723;--btn:#795548;--btnhover:#5D4037}
+  body{--accent:#3F51B5;--accent2:#E8EAF6;--accent3:#1A237E;--btn:#3F51B5;--btnhover:#303F9F}
+
+  .logo{font-size:3rem;margin-bottom:1rem;text-align:center}
+  h1{font-size:1.6rem;font-weight:700;color:var(--accent3);text-align:center;margin-bottom:.5rem}
+  h2{font-size:1.2rem;font-weight:600;color:var(--accent3);margin-bottom:1rem}
+  p.sub{color:#666;text-align:center;font-size:.95rem;margin-bottom:1.5rem}
+
+  label{font-size:.9rem;color:#555;display:block;margin-bottom:.3rem;margin-top:1rem}
+  input,select{width:100%;padding:.7rem 1rem;border:1.5px solid #ddd;border-radius:8px;font-size:1rem;font-family:inherit;direction:rtl;transition:border .2s}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+
+  .btn{display:block;width:100%;padding:.85rem;background:var(--btn);color:#fff;border:none;border-radius:10px;font-size:1.05rem;font-weight:600;cursor:pointer;margin-top:1.5rem;font-family:inherit;transition:background .2s,transform .1s}
+  .btn:hover{background:var(--btnhover)}
+  .btn:active{transform:scale(.98)}
+  .btn-outline{background:transparent;color:var(--accent);border:2px solid var(--accent);margin-top:.75rem}
+  .btn-outline:hover{background:var(--accent2)}
+
+  /* Progress */
+  .progress-wrap{background:#eee;border-radius:20px;height:10px;margin-bottom:1.5rem;overflow:hidden}
+  .progress-bar{height:100%;background:var(--accent);border-radius:20px;transition:width .4s}
+  .q-meta{display:flex;justify-content:space-between;font-size:.85rem;color:#888;margin-bottom:.5rem}
+
+  /* Question */
+  .q-text{font-size:1.1rem;font-weight:600;color:#222;margin-bottom:1.2rem;line-height:1.6}
+  .options{display:flex;flex-direction:column;gap:.6rem}
+  .option{padding:.75rem 1rem;border:1.5px solid #ddd;border-radius:10px;cursor:pointer;transition:all .2s;font-size:.95rem;background:#fff}
+  .option:hover{border-color:var(--accent);background:var(--accent2)}
+  .option.selected{border-color:var(--accent);background:var(--accent2);font-weight:600}
+  .option.correct{border-color:#4CAF50;background:#E8F5E9;color:#1B5E20}
+  .option.wrong{border-color:#F44336;background:#FFEBEE;color:#B71C1C}
+  .option.reveal{border-color:#4CAF50;background:#E8F5E9;color:#1B5E20}
+  .nav-row{display:flex;gap:.75rem;margin-top:1.2rem}
+  .nav-row .btn{margin-top:0}
+
+  /* Result */
+  .score-circle{width:140px;height:140px;border-radius:50%;border:8px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1rem auto;background:var(--accent2)}
+  .score-iq{font-size:2.4rem;font-weight:700;color:var(--accent3)}
+  .score-label{font-size:.8rem;color:var(--accent);font-weight:600}
+  .level-badge{display:inline-block;padding:.4rem 1.2rem;border-radius:20px;font-size:.9rem;font-weight:600;margin:.75rem auto;text-align:center}
+  .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin:1rem 0}
+  .stat-box{background:var(--accent2);border-radius:10px;padding:.75rem;text-align:center}
+  .stat-num{font-size:1.4rem;font-weight:700;color:var(--accent3)}
+  .stat-lbl{font-size:.75rem;color:#888;margin-top:.2rem}
+
+  /* Dashboard */
+  #page-dash{background:#f0f4ff}
+  .dash-header{background:var(--accent);color:#fff;border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;width:100%;max-width:900px}
+  .dash-header h1{color:#fff;font-size:1.4rem}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:900px;margin-bottom:1.5rem}
+  .kpi{background:#fff;border-radius:12px;padding:1rem;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.07)}
+  .kpi-val{font-size:1.8rem;font-weight:700;color:var(--accent3)}
+  .kpi-lbl{font-size:.78rem;color:#888;margin-top:.2rem}
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:900px;margin-bottom:1.5rem}
+  .chart-box{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 6px rgba(0,0,0,0.07)}
+  .chart-box h3{font-size:.9rem;color:#555;margin-bottom:.75rem;font-weight:600}
+  .table-wrap{width:100%;max-width:900px;background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 6px rgba(0,0,0,0.07)}
+  .table-wrap h3{font-size:.95rem;color:#333;margin-bottom:.75rem;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:var(--accent2);color:var(--accent3);padding:.6rem .8rem;text-align:right;font-weight:600}
+  td{padding:.6rem .8rem;border-bottom:.5px solid #eee;color:#444}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafafa}
+
+  .tag{display:inline-block;padding:.2rem .7rem;border-radius:20px;font-size:.8rem;font-weight:600}
+  .tag-genius{background:#E8EAF6;color:#3F51B5}
+  .tag-superior{background:#E3F2FD;color:#0D47A1}
+  .tag-above{background:#E8F5E9;color:#1B5E20}
+  .tag-average{background:#FFF8E1;color:#E65100}
+  .tag-below{background:#FBE9E7;color:#BF360C}
+
+  .age-badge{padding:.2rem .6rem;border-radius:20px;font-size:.78rem;font-weight:600}
+  .age-child-tag{background:#FFF3E0;color:#E65100}
+  .age-teen-tag{background:#E8F5E9;color:#1B5E20}
+  .age-adult-tag{background:#E8EAF6;color:#1A237E}
+  .age-senior-tag{background:#EFEBE9;color:#3E2723}
+
+  @media(max-width:600px){
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .charts-row{grid-template-columns:1fr}
+  }
+
+  /* Age-themed animations */
+  body.age-child .card{border-top:4px solid #FF9800}
+  body.age-teen .card{border-top:4px solid #4CAF50}
+  body.age-adult .card{border-top:4px solid #3F51B5}
+  body.age-senior .card{border-top:4px solid #795548;font-size:1.05rem}
+  body.age-senior input,body.age-senior select{font-size:1.1rem;padding:.9rem 1rem}
+  body.age-child .logo{animation:bounce .8s infinite alternate}
+  @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: Intro -->
+<div id="page-intro" class="page active">
+  <div class="card">
+    <div class="logo">🧠</div>
+    <h1>اختبار الذكاء</h1>
+    <p class="sub">اكتشف مستوى ذكائك عبر اختبار علمي مخصص لفئتك العمرية</p>
+    <label>الاسم الكامل</label>
+    <input type="text" id="inp-name" placeholder="أدخل اسمك الكامل...">
+    <label>العمر</label>
+    <input type="number" id="inp-age" placeholder="أدخل عمرك..." min="6" max="99">
+    <label>الجنس</label>
+    <select id="inp-gender">
+      <option value="">اختر...</option>
+      <option value="ذكر">ذكر</option>
+      <option value="أنثى">أنثى</option>
+      <option value="غير محدد">أفضل عدم الذكر</option>
+    </select>
+    <button class="btn" onclick="startTest()">ابدأ الاختبار ←</button>
+    <button class="btn btn-outline" onclick="showDash()">لوحة النتائج 📊</button>
+  </div>
+</div>
+
+<!-- PAGE 2: Test -->
+<div id="page-test" class="page">
+  <div class="card">
+    <div class="q-meta">
+      <span id="q-counter">سؤال 1 / 20</span>
+      <span id="q-category"></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:5%"></div></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div class="nav-row">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevQ()" style="flex:1">→ السابق</button>
+      <button class="btn" id="btn-next" onclick="nextQ()" style="flex:1">التالي ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: Result -->
+<div id="page-result" class="page">
+  <div class="card">
+    <div class="logo">🏆</div>
+    <h1 id="res-name"></h1>
+    <div class="score-circle">
+      <span class="score-iq" id="res-iq">--</span>
+      <span class="score-label">نقطة IQ</span>
+    </div>
+    <div style="text-align:center"><span class="level-badge" id="res-badge"></span></div>
+    <p style="text-align:center;color:#666;font-size:.9rem;margin:.5rem 0 1rem" id="res-desc"></p>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="res-correct">0</div><div class="stat-lbl">إجابات صحيحة</div></div>
+      <div class="stat-box"><div class="stat-num" id="res-total">0</div><div class="stat-lbl">عدد الأسئلة</div></div>
+      <div class="stat-box"><div class="stat-num" id="res-pct">0%</div><div class="stat-lbl">النسبة</div></div>
+    </div>
+    <p style="font-size:.82rem;color:#aaa;text-align:center;margin-top:.5rem" id="res-agegroup"></p>
+    <button class="btn" onclick="retake()">إعادة الاختبار 🔄</button>
+    <button class="btn btn-outline" onclick="showDash()">عرض لوحة النتائج 📊</button>
+  </div>
+</div>
+
+<!-- PAGE 4: Dashboard -->
+<div id="page-dash" class="page">
+  <div class="dash-header">
+    <h1>📊 لوحة نتائج الاختبار</h1>
+    <p style="opacity:.85;font-size:.9rem;margin-top:.3rem">ملخص جميع المشاركين</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val" id="d-total">0</div><div class="kpi-lbl">إجمالي المشاركين</div></div>
+    <div class="kpi"><div class="kpi-val" id="d-avg">0</div><div class="kpi-lbl">متوسط IQ</div></div>
+    <div class="kpi"><div class="kpi-val" id="d-max">0</div><div class="kpi-lbl">أعلى نتيجة</div></div>
+    <div class="kpi"><div class="kpi-val" id="d-genius">0</div><div class="kpi-lbl">مستوى عبقري+</div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-box"><h3>توزيع مستويات الذكاء</h3><canvas id="chart-levels" height="200"></canvas></div>
+    <div class="chart-box"><h3>توزيع الفئات العمرية</h3><canvas id="chart-ages" height="200"></canvas></div>
+  </div>
+  <div class="table-wrap">
+    <h3>سجل المشاركين</h3>
+    <table>
+      <thead><tr><th>#</th><th>الاسم</th><th>العمر</th><th>الفئة</th><th>درجة IQ</th><th>المستوى</th><th>التاريخ</th></tr></thead>
+      <tbody id="dash-tbody"></tbody>
+    </table>
+  </div>
+  <button class="btn btn-outline" onclick="goHome()" style="max-width:300px;margin-top:1.5rem">← العودة للاختبار</button>
+</div>
+
+<script>
+// ─── Question Banks ───────────────────────────────────────────
+const BANKS = {
+  child: [ // 8-12
+    {cat:"أنماط بصرية",q:"ما الرقم التالي في السلسلة: 2، 4، 6، 8، ___؟",opts:["9","10","12","11"],ans:1},
+    {cat:"تسلسل",q:"أي الأشكال يختلف عن البقية: مثلث، مربع، دائرة، كرة؟",opts:["مثلث","مربع","دائرة","كرة"],ans:3},
+    {cat:"منطق",q:"إذا كان لدى سارة 5 تفاحات وأعطت 2 لأختها، كم تبقى لديها؟",opts:["2","3","4","7"],ans:1},
+    {cat:"أنماط",q:"ما الرقم التالي: 1، 3، 5، 7، ___؟",opts:["8","9","10","11"],ans:1},
+    {cat:"منطق",q:"الطائر يطير، والسمكة ___؟",opts:["تطير","تسبح","تمشي","تقفز"],ans:1},
+    {cat:"رياضيات",q:"7 × 8 = ؟",opts:["54","56","58","64"],ans:1},
+    {cat:"أنماط",q:"ما التالي: أ، ج، هـ، ___؟",opts:["ب","و","ح","ز"],ans:3},
+    {cat:"منطق",q:"الأمّ أكبر من الابن، والجدّة ___ من الأمّ؟",opts:["أصغر","أكبر","مساوية","لا شيء"],ans:1},
+    {cat:"تسلسل",q:"2، 4، 8، 16، ___؟",opts:["18","24","32","20"],ans:2},
+    {cat:"مقارنة",q:"أيّها أثقل: كيلو قطن أم كيلو حديد؟",opts:["القطن","الحديد","متساويان","لا أعرف"],ans:2},
+    {cat:"منطق",q:"في اليوم 24 ساعة، في الأسبوع كم ساعة؟",opts:["148","168","124","172"],ans:1},
+    {cat:"أنماط",q:"أحمر، أزرق، أحمر، أزرق، ___؟",opts:["أخضر","أصفر","أحمر","أبيض"],ans:2},
+    {cat:"رياضيات",q:"ما هو 15% من 100؟",opts:["10","15","20","25"],ans:1},
+    {cat:"منطق",q:"لديك 3 صناديق، في كل صندوق 4 كرات. كم مجموع الكرات؟",opts:["7","10","12","9"],ans:2},
+    {cat:"أنماط",q:"ما الشكل الذي له 4 أضلاع متساوية؟",opts:["مثلث","مستطيل","مربع","دائرة"],ans:2},
+    {cat:"استنتاج",q:"جميع الحيوانات تحتاج ماءً. الأسد حيوان. إذاً الأسد ___؟",opts:["يطير","يحتاج ماءً","لا يأكل","يسبح"],ans:1},
+    {cat:"تسلسل",q:"100، 90، 80، 70، ___؟",opts:["55","65","60","50"],ans:2},
+    {cat:"مقارنة",q:"أيّها أكثر: 3 أسابيع أم 20 يوماً؟",opts:["3 أسابيع","20 يوماً","متساويان","لا يمكن المقارنة"],ans:0},
+    {cat:"منطق",q:"إذا كان اليوم الأربعاء، فما هو بعد يومين؟",opts:["الجمعة","الخميس","السبت","الأحد"],ans:0},
+    {cat:"ذاكرة",q:"ما هو الرقم الأول في السلسلة: 5، 3، 8، 1؟",opts:["3","5","8","1"],ans:1}
+  ],
+  teen: [ // 13-17
+    {cat:"تناظر",q:"الكتاب للقراءة كما أن المشرط لـ ___؟",opts:["الطبيب","الجراحة","المستشفى","العملية"],ans:1},
+    {cat:"رياضيات",q:"إذا كان س + 5 = 12، فما قيمة س؟",opts:["5","6","7","8"],ans:2},
+    {cat:"منطق",q:"لا يوجد أي إنسان خالد. سقراط إنسان. إذاً سقراط ___؟",opts:["خالد","فيلسوف","ليس خالداً","عاقل"],ans:2},
+    {cat:"أنماط",q:"1، 1، 2، 3، 5، 8، ___؟",opts:["11","13","12","10"],ans:1},
+    {cat:"مكانية",q:"إذا دارت ساعة عقاربها بعكس الاتجاه، فأين ستكون العقارب الصغيرة عند 3؟",opts:["اليمين","اليسار","الأعلى","الأسفل"],ans:1},
+    {cat:"رياضيات",q:"ما هو ناتج 12² ؟",opts:["124","144","134","164"],ans:1},
+    {cat:"تناظر",q:"الشجرة للغابة كما أن الجندي لـ ___؟",opts:["الحرب","الجيش","البندقية","القائد"],ans:1},
+    {cat:"منطق",q:"ثلاثة أشخاص يحفرون حفرة في 3 ساعات. كم يستغرق 6 أشخاص لحفر نفس الحفرة؟",opts:["6 ساعات","1.5 ساعة","3 ساعات","2 ساعات"],ans:1},
+    {cat:"أنماط",q:"أي الأرقام لا ينتمي للمجموعة: 2، 3، 5، 7، 9، 11؟",opts:["2","5","9","11"],ans:2},
+    {cat:"استنتاج",q:"إذا كان كل أ هو ب، وكل ب هو ج، فهل كل أ هو ج؟",opts:["نعم","لا","أحياناً","لا يمكن تحديده"],ans:0},
+    {cat:"رياضيات",q:"ما هي نسبة 45 إلى 180؟",opts:["20%","25%","30%","15%"],ans:1},
+    {cat:"مكانية",q:"كيف يبدو المكعب عند طيّه من شبكة مسطحة؟ كم وجهاً له؟",opts:["4","5","6","8"],ans:2},
+    {cat:"منطق",q:"قطار يسير بسرعة 80 كم/س. كم يستغرق لقطع 200 كم؟",opts:["2 ساعة","2.5 ساعة","3 ساعة","1.5 ساعة"],ans:1},
+    {cat:"تناظر",q:"البرودة للثلج كما أن الحرارة لـ ___؟",opts:["الماء","البخار","الهواء","الغاز"],ans:1},
+    {cat:"أنماط",q:"3، 6، 11، 18، 27، ___؟",opts:["36","38","40","35"],ans:1},
+    {cat:"استنتاج",q:"جميع الطلاب الناجحين يذاكرون. أحمد لا يذاكر. إذاً ___؟",opts:["أحمد ناجح","أحمد لم ينجح","لا يمكن التأكد","أحمد متفوق"],ans:1},
+    {cat:"رياضيات",q:"مساحة مثلث قاعدته 10 وارتفاعه 6؟",opts:["60","30","40","20"],ans:1},
+    {cat:"تسلسل",q:"AZBYCX___ ما الحرف التالي؟",opts:["D","W","E","V"],ans:1},
+    {cat:"مكانية",q:"كم عدد زوايا المضلع العشاري؟",opts:["8","9","10","12"],ans:2},
+    {cat:"منطق",q:"إذا كانت 5 آلات تنتج 5 قطع في 5 دقائق، كم قطعة تنتج 100 آلة في 100 دقيقة؟",opts:["100","1000","500","2000"],ans:1}
+  ],
+  adult: [ // 18-35
+    {cat:"مصفوفات",q:"أكمل النمط: 2، 6، 12، 20، 30، ___؟",opts:["40","42","44","38"],ans:1},
+    {cat:"استنتاج",q:"إذا أعيد ترتيب GNIVLOS فما تحصل عليه؟",opts:["SOLVING","LOVINGS","SOLVIGN","LSOVING"],ans:0},
+    {cat:"منطق",q:"في غرفة 5 أشخاص. كل شخص صافح الآخرين مرة. كم مصافحة جرت؟",opts:["10","20","15","25"],ans:0},
+    {cat:"رياضيات",q:"ما قيمة: log₁₀(1000)؟",opts:["2","3","4","10"],ans:1},
+    {cat:"مكانية",q:"كرة داخل مكعب. إذا دارت الكرة 90° حول محورها. ماذا يحدث للمكعب؟",opts:["يدور معها","يبقى ثابتاً","يتمدد","ينقلب"],ans:1},
+    {cat:"تسلسل",q:"ما الرقم الناقص: 1، 4، 9، 16، ___، 36؟",opts:["20","25","22","30"],ans:1},
+    {cat:"منطق",q:"إذا قلبت الوقت على مرآة الساعة 3:15، ما الوقت الذي ستراه؟",opts:["8:45","9:15","8:15","9:45"],ans:0},
+    {cat:"استنتاج",q:"ليس كل الفلاسفة شعراء. بعض الشعراء فنانون. إذاً ___؟",opts:["كل الفلاسفة فنانون","بعض الفلاسفة شعراء","لا يمكن الجزم","كل الشعراء فلاسفة"],ans:2},
+    {cat:"رياضيات",q:"إذا كان مجموع 5 أرقام متتالية 55، ما أصغرها؟",opts:["9","11","10","8"],ans:0},
+    {cat:"تناظر",q:"النحو للغة كما أن الخوارزمية لـ ___؟",opts:["الحاسوب","البرمجة","البيانات","الشبكة"],ans:1},
+    {cat:"مصفوفات",q:"في مصفوفة رقمية: الصف الأول 1،2،3 - الثاني 4،5،6 - الثالث 7،___،9؟",opts:["7","8","9","10"],ans:1},
+    {cat:"منطق",q:"وزن لحمة + وزن الرقبة = 10 كغ. الرقبة أخف 4 كغ من اللحمة. كم وزن اللحمة؟",opts:["6","7","8","5"],ans:1},
+    {cat:"أنماط",q:"ما التالي: 0.5، 0.25، 0.125، ___؟",opts:["0.625","0.0625","0.2","0.1"],ans:1},
+    {cat:"مكانية",q:"كيف تبدو الصليب الثلاثي الأبعاد من الأعلى؟",opts:["مربع","مثلث","صليب","دائرة"],ans:2},
+    {cat:"استنتاج",q:"جميع الأدوية لها آثار جانبية. هذه المادة ليس لها آثار جانبية. إذاً ___؟",opts:["هي دواء","ليست دواءً","تؤذي الصحة","مفيدة"],ans:1},
+    {cat:"رياضيات",q:"ما هو ناتج: (3³ + 4³) ÷ 7؟",opts:["9","13","12","10"],ans:1},
+    {cat:"تسلسل",q:"J، F، M، A، M، J، ___؟",opts:["A","J","K","L"],ans:1},
+    {cat:"منطق",q:"لديك 12 كرة متشابهة إحداها أثقل. باستخدام ميزان 3 مرات فقط، هل يمكنك إيجادها؟",opts:["نعم دائماً","لا","أحياناً","يعتمد على الحظ"],ans:0},
+    {cat:"مكانية",q:"إذا طويت ورقة مربعة نصفين ثم ربعاً وقطعت الزاوية، كم ثقباً ستجد عند فردها؟",opts:["1","2","4","3"],ans:2},
+    {cat:"استنتاج",q:"الشيء الذي كلما أضفت إليه زاد نقصاً؟",opts:["الماء","حفرة في الأرض","الوقت","الأموال"],ans:1}
+  ],
+  senior: [ // 36+
+    {cat:"حكمة",q:"'ما يُزرع يُحصد' - ما المفهوم الذي تعبّر عنه هذه الحكمة؟",opts:["الزراعة","السببية والنتيجة","الصبر","الوقت"],ans:1},
+    {cat:"منطق",q:"إذا كان كل ح هو د، ولا شيء من د هو ن، فهل يمكن لأي ح أن يكون ن؟",opts:["نعم","لا","أحياناً","غير محدد"],ans:1},
+    {cat:"رياضيات",q:"ما نسبة الزيادة من 80 إلى 100؟",opts:["20%","25%","30%","15%"],ans:1},
+    {cat:"استنتاج",q:"الحلقة الضعيفة في السلسلة تحدد قوّتها. ما الاستنتاج الأقرب؟",opts:["يجب تقوية أضعف عنصر","السلاسل قوية دائماً","الحلقات مستقلة","لا علاقة بينها"],ans:0},
+    {cat:"تسلسل",q:"ما الرقم الناقص: 1، 2، 4، 7، 11، ___، 22؟",opts:["15","16","17","14"],ans:1},
+    {cat:"لغوي",q:"أيّ الكلمات لا تنتمي: قوة، شجاعة، إقدام، جُبن؟",opts:["قوة","شجاعة","إقدام","جبن"],ans:3},
+    {cat:"منطق",q:"رجل يحمل 3 أشياء بيد واحدة. كل شيء منها يحتاج يدين. كيف أمكنه ذلك؟",opts:["مستحيل","الأشياء صغيرة جداً","وُضعت في كيس","المعلومة خاطئة"],ans:2},
+    {cat:"رياضيات",q:"معدل فائدة 5% سنوياً بسيط على 2000$. بعد 3 سنوات الفائدة = ؟",opts:["200$","300$","100$","250$"],ans:1},
+    {cat:"استنتاج",q:"الحضارات تنشأ وتزدهر ثم تضمحل. ما الاستنتاج الأقرب للصواب؟",opts:["الحضارات خالدة","للحضارات دورة حياة","الانهيار حتمي فقط","لا نمط واضح"],ans:1},
+    {cat:"مكانية",q:"قضية أرض: الشرق يحد شمال الجنوب. الغرب يقابل الشرق. ما يقابل الشمال؟",opts:["شرق","غرب","جنوب","لا يوجد"],ans:2},
+    {cat:"تحليل",q:"كل الأنظمة الفعّالة بسيطة. هذا النظام معقّد. إذاً ___؟",opts:["النظام فعّال","النظام غير فعّال","قد يكون فعّالاً","المعطيات غير كافية"],ans:1},
+    {cat:"رياضيات",q:"إذا كان س:ص = 3:4 ومجموعهما 35. فما قيمة ص؟",opts:["15","20","25","18"],ans:1},
+    {cat:"منطق",q:"طبيب يقول للمريض: 'آخذ دواءين كل ساعة'. متى يأخذ الدواء الأول والثاني؟",opts:["في نفس الوقت","بعد ساعة","بعد ساعتين","لا توجد ساعة محددة"],ans:0},
+    {cat:"استنتاج",q:"القديم لا يعني الخطأ، والجديد لا يعني الصواب. ما الاستنتاج؟",opts:["الأقدم أفضل","الجديد أفضل","العمر غير محدد للصواب","الكلاهما خاطئ"],ans:2},
+    {cat:"تسلسل",q:"36، 25، 16، 9، ___؟",opts:["5","4","3","6"],ans:1},
+    {cat:"لغوي",q:"أيّ التعابير يصف 'التعلم من الأخطاء' بشكل أدق؟",opts:["التجربة خير برهان","الخطأ معلّم","لا يكسر عظاماً","ما حدث حدث"],ans:1},
+    {cat:"منطق",q:"في منافسة 100 لاعب بنظام الخسارة. كم مباراة للحصول على بطل؟",opts:["100","99","50","64"],ans:1},
+    {cat:"رياضيات",q:"ما هو ناتج: √(16 × 25)؟",opts:["20","40","15","25"],ans:0},
+    {cat:"تحليل",q:"'الأكثرية لها الحق' - متى تكون هذه القاعدة غير صحيحة؟",opts:["دائماً صحيحة","في المسائل الأخلاقية","لا توجد استثناءات","في الديمقراطية"],ans:1},
+    {cat:"استنتاج",q:"الإنسان الذي لا يعترف بخطئه يصعب أن يتطور. ما المفهوم الأساسي هنا؟",opts:["الاعتراف قوة","الخطأ مستحيل","التطور تلقائي","النقد ضار"],ans:0}
+  ]
+};
+
+// ─── State ────────────────────────────────────────────────────
+let state = {name:'',age:0,gender:'',group:'',questions:[],answers:[],current:0,startTime:null};
+
+function getGroup(age){
+  if(age<13)return'child';
+  if(age<18)return'teen';
+  if(age<36)return'adult';
+  return'senior';
+}
+function getGroupLabel(g){return{child:'الأطفال (8-12)',teen:'المراهقون (13-17)',adult:'البالغون (18-35)',senior:'البالغون الكبار (36+)'}[g]}
+
+function applyTheme(group){
+  document.body.className='age-'+group;
+}
+
+function startTest(){
+  const name=document.getElementById('inp-name').value.trim();
+  const age=parseInt(document.getElementById('inp-age').value);
+  const gender=document.getElementById('inp-gender').value;
+  if(!name){alert('الرجاء إدخال الاسم');return}
+  if(!age||age<6||age>99){alert('الرجاء إدخال عمر صحيح بين 6 و 99');return}
+  state.name=name; state.age=age; state.gender=gender;
+  state.group=getGroup(age);
+  state.questions=[...BANKS[state.group]];
+  state.answers=new Array(state.questions.length).fill(null);
+  state.current=0; state.startTime=Date.now();
+  applyTheme(state.group);
+  showPage('page-test');
+  renderQ();
+}
+
+function renderQ(){
+  const q=state.questions[state.current];
+  const total=state.questions.length;
+  document.getElementById('q-counter').textContent=`سؤال ${state.current+1} / ${total}`;
+  document.getElementById('q-category').textContent=q.cat;
+  document.getElementById('prog-bar').style.width=`${((state.current+1)/total)*100}%`;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='option'+(state.answers[state.current]===i?' selected':'');
+    d.textContent=o;
+    d.onclick=()=>selectAns(i);
+    opts.appendChild(d);
+  });
+  document.getElementById('btn-prev').style.opacity=state.current===0?'.4':'1';
+  document.getElementById('btn-prev').disabled=state.current===0;
+  document.getElementById('btn-next').textContent=state.current===total-1?'إنهاء الاختبار ✓':'التالي ←';
+}
+
+function selectAns(i){
+  state.answers[state.current]=i;
+  document.querySelectorAll('.option').forEach((el,idx)=>{
+    el.className='option'+(idx===i?' selected':'');
+  });
+}
+
+function nextQ(){
+  if(state.answers[state.current]===null){alert('الرجاء اختيار إجابة');return}
+  if(state.current<state.questions.length-1){state.current++;renderQ();}
+  else finishTest();
+}
+function prevQ(){if(state.current>0){state.current--;renderQ();}}
+
+function finishTest(){
+  const q=state.questions;
+  let correct=0;
+  state.answers.forEach((a,i)=>{if(a===q[i].ans)correct++;});
+  const pct=correct/q.length;
+  const iq=Math.round(70+(pct*60));
+  const {badge,color,desc}=getLevel(iq);
+  document.getElementById('res-name').textContent='نتيجة '+state.name;
+  document.getElementById('res-iq').textContent=iq;
+  document.getElementById('res-correct').textContent=correct;
+  document.getElementById('res-total').textContent=q.length;
+  document.getElementById('res-pct').textContent=Math.round(pct*100)+'%';
+  document.getElementById('res-agegroup').textContent='الفئة العمرية: '+getGroupLabel(state.group);
+  const badge_el=document.getElementById('res-badge');
+  badge_el.textContent=badge;
+  badge_el.style.background=color.bg;
+  badge_el.style.color=color.text;
+  document.getElementById('res-desc').textContent=desc;
+  saveResult({name:state.name,age:state.age,gender:state.gender,group:state.group,iq,correct,total:q.length,date:new Date().toLocaleDateString('ar-SA')});
+  showPage('page-result');
+}
+
+function getLevel(iq){
+  if(iq>=130)return{badge:'عبقري 🌟',color:{bg:'#E8EAF6',text:'#1A237E'},desc:'ذكاء استثنائي. أنت في أعلى 2% من الناس!'};
+  if(iq>=120)return{badge:'متفوق جداً',color:{bg:'#E3F2FD',text:'#0D47A1'},desc:'ذكاء متفوق جداً. قدرات تحليلية رفيعة المستوى.'};
+  if(iq>=110)return{badge:'فوق المتوسط',color:{bg:'#E8F5E9',text:'#1B5E20'},desc:'ذكاء فوق المتوسط. تتمتع بقدرات تفكير ممتازة.'};
+  if(iq>=90)return{badge:'متوسط',color:{bg:'#FFF8E1',text:'#E65100'},desc:'ذكاء متوسط. يمثل معظم الناس. جيد جداً!'};
+  return{badge:'تحت المتوسط',color:{bg:'#FBE9E7',text:'#BF360C'},desc:'لا تقلق! التدريب يحسّن الأداء كثيراً.'};
+}
+
+function saveResult(r){
+  let results=JSON.parse(localStorage.getItem('iq_results')||'[]');
+  results.unshift(r);
+  localStorage.setItem('iq_results',JSON.stringify(results));
+}
+
+function showDash(){
+  applyTheme('adult');
+  const results=JSON.parse(localStorage.getItem('iq_results')||'[]');
+  document.getElementById('d-total').textContent=results.length;
+  if(results.length===0){
+    document.getElementById('d-avg').textContent='—';
+    document.getElementById('d-max').textContent='—';
+    document.getElementById('d-genius').textContent='0';
+    document.getElementById('dash-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;color:#aaa;padding:2rem">لا توجد نتائج بعد</td></tr>';
+    showPage('page-dash');
+    setTimeout(renderCharts,100);
+    return;
+  }
+  const avg=Math.round(results.reduce((a,r)=>a+r.iq,0)/results.length);
+  const max=Math.max(...results.map(r=>r.iq));
+  const genius=results.filter(r=>r.iq>=130).length;
+  document.getElementById('d-avg').textContent=avg;
+  document.getElementById('d-max').textContent=max;
+  document.getElementById('d-genius').textContent=genius;
+  const tbody=document.getElementById('dash-tbody');
+  tbody.innerHTML=results.map((r,i)=>{
+    const {badge}=getLevel(r.iq);
+    const lvlClass=r.iq>=130?'tag-genius':r.iq>=120?'tag-superior':r.iq>=110?'tag-above':r.iq>=90?'tag-average':'tag-below';
+    const ageCls=`age-${r.group}-tag`;
+    return`<tr>
+      <td>${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.age}</td>
+      <td><span class="age-badge ${ageCls}">${getGroupLabel(r.group)}</span></td>
+      <td><strong>${r.iq}</strong></td>
+      <td><span class="tag ${lvlClass}">${badge}</span></td>
+      <td style="color:#aaa;font-size:.8rem">${r.date}</td>
+    </tr>`;
+  }).join('');
+  showPage('page-dash');
+  setTimeout(()=>renderCharts(results),200);
+}
+
+let chartLevels=null,chartAges=null;
+function renderCharts(results=[]){
+  const levels=[0,0,0,0,0];
+  const ages=[0,0,0,0];
+  results.forEach(r=>{
+    if(r.iq>=130)levels[0]++;
+    else if(r.iq>=120)levels[1]++;
+    else if(r.iq>=110)levels[2]++;
+    else if(r.iq>=90)levels[3]++;
+    else levels[4]++;
+    const gi={'child':0,'teen':1,'adult':2,'senior':3}[r.group]??2;
+    ages[gi]++;
+  });
+  const ctx1=document.getElementById('chart-levels').getContext('2d');
+  const ctx2=document.getElementById('chart-ages').getContext('2d');
+  if(chartLevels)chartLevels.destroy();
+  if(chartAges)chartAges.destroy();
+  chartLevels=new Chart(ctx1,{type:'bar',data:{labels:['عبقري','متفوق جداً','فوق المتوسط','متوسط','تحت المتوسط'],datasets:[{data:levels,backgroundColor:['#3F51B5','#2196F3','#4CAF50','#FF9800','#F44336'],borderRadius:6,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+  chartAges=new Chart(ctx2,{type:'doughnut',data:{labels:['أطفال','مراهقون','بالغون','كبار'],datasets:[{data:ages,backgroundColor:['#FF9800','#4CAF50','#3F51B5','#795548']}]},options:{plugins:{legend:{position:'bottom'}}}});
+}
+
+function retake(){showPage('page-intro')}
+function goHome(){showPage('page-intro')}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active')});document.getElementById(id).classList.add('active')}
+</script>
+</body>
+</html>
